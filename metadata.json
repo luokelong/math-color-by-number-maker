@@ -1,0 +1,8 @@
+{
+  "name": "Math Color-by-Number Maker",
+  "description": "Customize scenes, math levels, color keys & print styles",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
