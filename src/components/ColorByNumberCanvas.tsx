@@ -703,50 +703,26 @@ export function ColorByNumberCanvas({
               {/* Sheet Header */}
               {headerNode}
 
-              {/* Pure Vector Coloring Illustration */}
+              {/* Pure Vector Coloring Illustration (Paths -> Decorations -> Labels z-order) */}
               <g transform={`translate(${artOffsetX}, ${artOffsetY}) scale(${artScale})`}>
-                {scene.regions.map((region, idx) => {
+                {/* Layer 1: Coloring region shapes */}
+                {scene.regions.map((region) => {
                   const swatch = palette.swatches[region.colorNum];
                   const fillColor = isAnswerKey ? swatch.fill : '#FFFFFF';
-                  const labelText = isAnswerKey
-                    ? String(region.colorNum)
-                    : (clues[idx] ?? String(region.colorNum));
-                  const labelFill = isAnswerKey ? swatch.contrastInk : palette.clueFill;
-                  const baseSize = region.fontSize ?? 8.5;
-                  const adjustedSize =
-                    !isAnswerKey && labelText.length >= 5
-                      ? Math.max(6.8, baseSize - 1.1)
-                      : !isAnswerKey && labelText.length === 1
-                        ? baseSize + 1.4
-                        : baseSize;
-
                   return (
-                    <g key={region.id}>
-                      <path
-                        d={region.d}
-                        fill={fillColor}
-                        stroke={palette.outlineStroke}
-                        strokeWidth={region.strokeWidth ?? 1.45}
-                        strokeLinejoin="round"
-                        strokeLinecap="round"
-                      />
-                      <text
-                        x={region.lx}
-                        y={region.ly}
-                        fill={labelFill}
-                        fontFamily={palette.bodyFont}
-                        fontSize={adjustedSize}
-                        fontWeight={isAnswerKey ? 700 : 600}
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                      >
-                        {labelText}
-                      </text>
-                    </g>
+                    <path
+                      key={region.id}
+                      d={region.d}
+                      fill={fillColor}
+                      stroke={palette.outlineStroke}
+                      strokeWidth={region.strokeWidth ?? 1.45}
+                      strokeLinejoin="round"
+                      strokeLinecap="round"
+                    />
                   );
                 })}
 
-                {/* Non-numbered decorative vector accents (eyes, smiles, stems, stars) */}
+                {/* Layer 2: Non-numbered decorative vector accents (eyes, smiles, stems, stars) */}
                 {scene.decorations.map((dec, idx) =>
                   dec.type === 'circle' ? (
                     <circle
@@ -768,6 +744,38 @@ export function ColorByNumberCanvas({
                     />
                   )
                 )}
+
+                {/* Layer 3: Region math clues & answer-key numbers (always above shapes) */}
+                {scene.regions.map((region, idx) => {
+                  const swatch = palette.swatches[region.colorNum];
+                  const labelText = isAnswerKey
+                    ? String(region.colorNum)
+                    : (clues[idx] ?? String(region.colorNum));
+                  const labelFill = isAnswerKey ? swatch.contrastInk : palette.clueFill;
+                  const baseSize = region.fontSize ?? 8.5;
+                  const adjustedSize =
+                    !isAnswerKey && labelText.length >= 5
+                      ? Math.max(6.8, baseSize - 1.1)
+                      : !isAnswerKey && labelText.length === 1
+                        ? baseSize + 1.4
+                        : baseSize;
+
+                  return (
+                    <text
+                      key={`${region.id}-label`}
+                      x={region.lx}
+                      y={region.ly}
+                      fill={labelFill}
+                      fontFamily={palette.bodyFont}
+                      fontSize={adjustedSize}
+                      fontWeight={isAnswerKey ? 700 : 600}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                    >
+                      {labelText}
+                    </text>
+                  );
+                })}
               </g>
 
               {/* Bottom 1–8 Color Key */}
